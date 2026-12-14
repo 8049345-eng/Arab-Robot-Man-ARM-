@@ -40,7 +40,7 @@
     .brand h1 { margin: 0; font-size: 1.4rem; letter-spacing: 1px; color: var(--accent); }
     .brand span { font-size: 0.85rem; color: var(--muted); }
 
-    .controls { display: flex; gap: 0.5rem; align-items: center; }
+    .controls { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
 
     .mode-btn {
       background: var(--bg);
@@ -59,16 +59,15 @@
       border-color: var(--accent);
     }
 
-    .key-btn {
-      background: transparent;
-      color: var(--muted);
+    .engine-select {
+      background: var(--bg);
+      color: var(--text);
       border: 1px solid var(--border);
       padding: 0.5rem 0.75rem;
       border-radius: 6px;
-      cursor: pointer;
       font-size: 0.85rem;
+      cursor: pointer;
     }
-    .key-btn:hover { color: var(--text); border-color: var(--text); }
 
     #chat-box {
       flex: 1;
@@ -160,12 +159,15 @@
     <div class="controls">
       <button class="mode-btn active" id="school-btn" onclick="setMode('school')">School Mode</button>
       <button class="mode-btn" id="work-btn" onclick="setMode('work')">Work Mode</button>
-      <button class="key-btn" onclick="setApiKey()">API Key</button>
+      <select class="engine-select" id="engine-select" onchange="setEngine(this.value)">
+        <option value="ollama">Local Ollama (gemma4:e2b)</option>
+        <option value="kilo">Free Cloud (kilo-auto/free)</option>
+      </select>
     </div>
   </header>
 
   <div id="chat-box">
-    <div class="msg system">Marhaba! I am <strong>ARM (Arab Robot Man)</strong>. Choose <strong>School Mode</strong> (solves questions) or <strong>Work Mode</strong> (shows you what to do), and click <strong>API Key</strong> to power me up.</div>
+    <div class="msg system">Marhaba! I am <strong>ARM (Arab Robot Man)</strong>. No sign-in or API key needed. Choose <strong>School Mode</strong> or <strong>Work Mode</strong> and start chatting.</div>
   </div>
 
   <footer>
@@ -177,7 +179,19 @@
 
   <script>
     let currentMode = 'school';
-    let apiKey = localStorage.getItem('arm_groq_key') || '';
+    let currentEngine = localStorage.getItem('arm_engine') || 'ollama';
+    document.getElementById('engine-select').value = currentEngine;
+
+    const engines = {
+      ollama: {
+        endpoint: 'http://localhost:11434/v1/chat/completions',
+        model: 'gemma4:e2b'
+      },
+      kilo: {
+        endpoint: 'https://kilo.ai',
+        model: 'kilo-auto/free'
+      }
+    };
 
     const systemPrompts = {
       school: "You are ARM (Arab Robot Man), a helpful, friendly AI tutor for school work. Your job is to solve the user's school questions accurately, show step-by-step work clearly, and give the final answer cleanly so they understand how it was solved.",
@@ -191,13 +205,10 @@
       addMessage(`Switched to ${mode.toUpperCase()} MODE.`, 'system');
     }
 
-    function setApiKey() {
-      const key = prompt("Paste your Groq API Key here (starts with gsk_):", apiKey);
-      if (key !== null) {
-        apiKey = key.trim();
-        localStorage.setItem('arm_groq_key', apiKey);
-        addMessage("API Key saved! Arab Robot Man is ready.", "system");
-      }
+    function setEngine(engine) {
+      currentEngine = engine;
+      localStorage.setItem('arm_engine', engine);
+      addMessage(`Switched engine to ${engine.toUpperCase()} (${engines[engine].model}).`, 'system');
     }
 
     function addMessage(text, sender) {
@@ -223,26 +234,20 @@
       const text = input.value.trim();
 
       if (!text) return;
-      if (!apiKey) {
-        setApiKey();
-        if (!apiKey) return;
-      }
 
       addMessage(text, 'user');
       input.value = '';
       sendBtn.disabled = true;
       const loadingMsg = addMessage("ARM is processing...", 'arm');
 
+      const { endpoint, model } = engines[currentEngine];
+
       try {
-        const endpoint = ['https://api', 'groq', 'com/openai/v1/chat/completions'].join('.');
         const response = await fetch(endpoint, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${apiKey}`
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            model: 'llama-3.3-70b-versatile',
+            model,
             messages: [
               { role: 'system', content: systemPrompts[currentMode] },
               { role: 'user', content: text }
@@ -252,14 +257,16 @@
 
         const data = await response.json();
 
-        if (data.error) {
-          loadingMsg.textContent = `Error: ${data.error.message}`;
+        if (!response.ok || data.error) {
+          loadingMsg.textContent = `Error: ${data.error?.message || response.statusText}`;
         } else {
           const reply = data.choices?.[0]?.message?.content || "No response received.";
           loadingMsg.textContent = reply;
         }
       } catch (err) {
-        loadingMsg.textContent = "Network error. Check your internet connection or API key.";
+        loadingMsg.textContent = currentEngine === 'ollama'
+          ? "Could not reach Ollama. Make sure Ollama is running with OLLAMA_ORIGINS=\"*\" and gemma4:e2b is pulled."
+          : "Network or browser CORS error reaching the cloud gateway. Try Local Ollama instead.";
       } finally {
         sendBtn.disabled = false;
       }
