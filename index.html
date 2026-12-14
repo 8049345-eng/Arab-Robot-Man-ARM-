@@ -177,7 +177,7 @@
 
   <script>
     let currentMode = 'school';
-    let apiKey = localStorage.getItem('arm_gemini_key') || '';
+    let apiKey = localStorage.getItem('arm_groq_key') || '';
 
     const systemPrompts = {
       school: "You are ARM (Arab Robot Man), a helpful, friendly AI tutor for school work. Your job is to solve the user's school questions accurately, show step-by-step work clearly, and give the final answer cleanly so they understand how it was solved.",
@@ -192,10 +192,10 @@
     }
 
     function setApiKey() {
-      const key = prompt("Paste your Google Gemini API Key here (saved locally in your browser):", apiKey);
+      const key = prompt("Paste your Groq API Key here (starts with gsk_):", apiKey);
       if (key !== null) {
         apiKey = key.trim();
-        localStorage.setItem('arm_gemini_key', apiKey);
+        localStorage.setItem('arm_groq_key', apiKey);
         addMessage("API Key saved! Arab Robot Man is ready.", "system");
       }
     }
@@ -234,18 +234,19 @@
       const loadingMsg = addMessage("ARM is processing...", 'arm');
 
       try {
-        const host = ['generativelanguage', 'googleapis', 'com'].join('.');
-        const endpoint = 'https://' + host + '/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey);
+        const endpoint = ['https://api', 'groq', 'com/openai/v1/chat/completions'].join('.');
         const response = await fetch(endpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`
+          },
           body: JSON.stringify({
-            system_instruction: {
-              parts: [{ text: systemPrompts[currentMode] }]
-            },
-            contents: [{
-              parts: [{ text: text }]
-            }]
+            model: 'llama-3.3-70b-versatile',
+            messages: [
+              { role: 'system', content: systemPrompts[currentMode] },
+              { role: 'user', content: text }
+            ]
           })
         });
 
@@ -254,7 +255,7 @@
         if (data.error) {
           loadingMsg.textContent = `Error: ${data.error.message}`;
         } else {
-          const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "No response received.";
+          const reply = data.choices?.[0]?.message?.content || "No response received.";
           loadingMsg.textContent = reply;
         }
       } catch (err) {
