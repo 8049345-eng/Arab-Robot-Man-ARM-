@@ -1,2 +1,1 @@
-# Arab-Robot-Man-ARM-
-an AI bot that "helps" with work or school work
+ARM Helps you cheat on work you don't want to do it has Harvard level study's it knows EVERYTHING!
