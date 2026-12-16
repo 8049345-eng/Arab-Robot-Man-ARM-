@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARM — School Helper (Qwen)</title>
+<style>
+:root{--bg:#090d18;--panel:#111827;--panel2:#172033;--line:#26334b;--text:#eef3ff;--muted:#9aa9c2;--accent:#8b7cff;--accent2:#42c7e8;--good:#58d6a0;--bad:#ff7d8d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1b2140 0,transparent 40%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,Arial;min-height:100vh}
+.app{max-width:1200px;margin:auto;min-height:100vh;display:grid;grid-template-columns:260px 1fr;gap:16px;padding:16px}
+aside,.main{background:rgba(17,24,39,.94);border:1px solid var(--line);border-radius:20px}
+aside{padding:22px 16px;display:flex;flex-direction:column;gap:18px}.brand{display:flex;align-items:center;gap:11px;padding:4px 8px 18px;border-bottom:1px solid var(--line)}
+.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:900;color:#07111d;font-size:19px;box-shadow:0 8px 25px #6c75ff33}
+.brand strong{font-size:18px;letter-spacing:.5px}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:1.5px}
+.section-label{color:#8292ad;font-size:10px;letter-spacing:1.6px;font-weight:800;padding:0 9px}
+.mode{border:1px solid transparent;background:transparent;color:#c5d0e4;width:100%;text-align:left;padding:11px 12px;border-radius:11px;cursor:pointer;font:inherit;margin-top:4px}
+.mode:hover,.mode.active{background:#202a42;border-color:#354466;color:white}.mode span{margin-right:9px}
+.side-note{margin-top:auto;background:#0d1423;border:1px solid var(--line);padding:13px;border-radius:13px;color:var(--muted);font-size:12px}
+.main{display:flex;flex-direction:column;min-height:calc(100vh - 32px);overflow:hidden}
+.top{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top h1{font-size:17px;margin:0}.top p{color:var(--muted);font-size:12px;margin:3px 0 0}
+.status{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:7px}.dot{width:8px;height:8px;border-radius:50%;background:#7a8498}.dot.ready{background:var(--good);box-shadow:0 0 10px #58d6a077}
+.welcome{padding:34px 28px 12px;max-width:850px;margin:auto;width:100%}.welcome h2{font-size:clamp(25px,4vw,36px);line-height:1.15;margin:0 0 10px}.gradient{background:linear-gradient(90deg,#b7aaff,#5bd9ef);-webkit-background-clip:text;background-clip:text;color:transparent}
+.welcome p{color:var(--muted);margin:0 0 22px}.chips{display:flex;flex-wrap:wrap;gap:9px}.chip{background:#19243a;border:1px solid #2c3a57;color:#dce6fb;padding:9px 12px;border-radius:10px;cursor:pointer;font:inherit;font-size:12px}.chip:hover{border-color:var(--accent)}
+.chat{flex:1;overflow:auto;padding:10px 28px 24px;display:flex;flex-direction:column;gap:16px;max-width:900px;width:100%;margin:0 auto}
+.message{display:flex;gap:10px;align-items:flex-start}.avatar{width:30px;height:30px;flex:0 0 30px;border-radius:10px;background:#26314b;display:grid;place-items:center;font-size:12px;font-weight:800}.message.user .avatar{background:#413a75}.bubble{max-width:min(760px,100%);background:#151f32;border:1px solid #293751;padding:12px 15px;border-radius:4px 14px 14px 14px;white-space:pre-wrap;overflow-wrap:anywhere}.message.user{flex-direction:row-reverse}.message.user .bubble{background:#252449;border-color:#48427c;border-radius:14px 4px 14px 14px}
+.bubble img{display:block;max-width:min(320px,100%);max-height:260px;object-fit:contain;border-radius:9px;margin-bottom:9px}.muted{color:var(--muted);font-size:12px}
+.composer-wrap{padding:15px 22px 20px;border-top:1px solid var(--line);background:#0f1727}.composer{max-width:900px;margin:auto;background:#151f32;border:1px solid #34415d;border-radius:16px;padding:10px}
+textarea{width:100%;resize:vertical;min-height:62px;max-height:180px;border:0;outline:0;background:transparent;color:var(--text);font:inherit;padding:7px 8px}
+.tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.btn{border:1px solid #34415d;background:#202c43;color:#e8efff;padding:9px 13px;border-radius:10px;cursor:pointer;font:inherit;font-size:12px}.btn:hover{border-color:var(--accent)}.btn.primary{background:linear-gradient(110deg,#7669e8,#398fb4);border:0;color:white;font-weight:700}.btn:disabled{opacity:.5;cursor:not-allowed}
+.file-label{display:inline-flex;align-items:center;gap:7px}.file-label input{display:none}.preview{display:none;align-items:center;gap:10px;margin:7px 4px 12px;padding:8px;background:#0d1525;border:1px solid var(--line);border-radius:10px}.preview.show{display:flex}.preview img{width:54px;height:54px;object-fit:cover;border-radius:7px}.preview button{margin-left:auto}
+.notice{max-width:900px;margin:0 auto 10px;padding:0 22px;color:var(--muted);font-size:11px;width:100%}
+@media(max-width:760px){.app{display:flex;flex-direction:column;padding:8px}.app aside{padding:12px;gap:10px}.brand{padding-bottom:10px}.modes{display:grid;grid-template-columns:repeat(2,1fr)}.side-note{display:none}.main{min-height:75vh}.top{padding:15px}.welcome{padding:25px 18px 10px}.chat{padding:10px 16px 20px}.composer-wrap{padding:12px}.section-label{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand"><div class="logo">A</div><div><strong>ARM</strong><small>SCHOOL HELPER</small></div></div>
+  <div><div class="section-label">STUDY TOOLS</div><div class="modes">
+    <button class="mode active" data-mode="Explain this simply"><span>✦</span>Explain a topic</button>
+    <button class="mode" data-mode="Guide me step by step. Do not skip steps."><span>↗</span>Step-by-step</button>
+    <button class="mode" data-mode="Give me a helpful hint, but do not give away the answer yet."><span>💡</span>Give me a hint</button>
+    <button class="mode" data-mode="Check my writing and suggest improvements while keeping my own voice."><span>✎</span>Writing feedback</button>
+    <button class="mode" data-mode="Create a short practice quiz and wait for my answers."><span>▤</span>Practice questions</button>
+    <button class="mode" data-mode="Help me study these notes. Summarize the key ideas and explain them."><span>⌕</span>Study my notes</button>
+  </div></div>
+  <div class="side-note"><b>ARM is here to help you learn.</b><br>Ask questions, work through problems, or upload a picture of printed homework for text reading.</div>
+</aside>
+<section class="main">
+  <header class="top"><div><h1>Study workspace</h1><p>Your learning assistant · Qwen2.5 0.5B Instruct</p></div><div class="status"><i class="dot" id="dot"></i><span id="status">AI not loaded</span></div></header>
+  <div class="welcome" id="welcome"><h2>Let's make learning <span class="gradient">make sense.</span></h2><p>Ask a question, choose a study tool, or upload a photo of a worksheet.</p><div class="chips">
+    <button class="chip" data-prompt="Explain photosynthesis in simple terms.">Explain photosynthesis</button>
+    <button class="chip" data-prompt="Help me solve this algebra problem step by step: 3x + 7 = 22">Help with algebra</button>
+    <button class="chip" data-prompt="Make me five practice questions about the water cycle.">Make a practice quiz</button>
+  </div></div>
+  <div class="chat" id="chat" aria-live="polite"></div>
+  <div class="notice">Runs on your device after the models download. First-time setup needs internet and may take a while. ARM uses Qwen2.5 0.5B Instruct for chat. Uploaded images are read with OCR; OCR works best with clear, printed text.</div>
+  <div class="composer-wrap"><div class="composer">
+    <div class="preview" id="preview"><img id="previewImg" alt="Selected image preview"><div><b id="fileName">Image attached</b><div class="muted">Ready to read printed text</div></div><button class="btn" id="removeImage" type="button">Remove</button></div>
+    <textarea id="prompt" placeholder="Ask ARM anything about your schoolwork..." rows="2"></textarea>
+    <div class="tools">
+      <label class="btn file-label">＋ Upload image<input id="imageInput" type="file" accept="image/*"></label>
+      <button class="btn" id="loadBtn">Load AI</button>
+      <span class="muted" id="loadHint">Qwen2.5 Instruct · first download needs internet.</span>
+      <span style="flex:1"></span>
+      <button class="btn primary" id="sendBtn">Send ↑</button>
+    </div>
+  </div></div>
+</section>
+</div>
+<script type="module">
+import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2';
+env.allowLocalModels = false;
+env.useBrowserCache = true;
+
+const $ = id => document.getElementById(id);
+let generator = null, ocr = null, loadingText = false, loadingOCR = false, selectedFile = null, selectedURL = null, currentMode = 'Explain this simply';
+const chat = $('chat');
+function status(message, ready=false){$('status').textContent=message;$('dot').classList.toggle('ready',ready)}
+function addMessage(role, text, imageURL=null){
+  $('welcome').style.display='none';
+  const row=document.createElement('div');row.className='message '+role;
+  const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=role==='user'?'YOU':'A';
+  const bubble=document.createElement('div');bubble.className='bubble';
+  if(imageURL){const img=document.createElement('img');img.src=imageURL;img.alt='Uploaded homework image';bubble.appendChild(img)}
+  const content=document.createElement('div');content.textContent=text;bubble.appendChild(content);
+  row.append(avatar,bubble);chat.appendChild(row);chat.scrollTop=chat.scrollHeight;return content;
+}
+function setBusy(busy){$('sendBtn').disabled=busy;$('loadBtn').disabled=busy;$('prompt').disabled=busy}
+async function loadTextModel(){
+  if(generator)return generator;
+  if(loadingText)throw new Error('The AI is already loading. Please wait.');
+  loadingText=true;$('loadBtn').textContent='Loading...';status('Downloading text AI...');
+  try{generator=await pipeline('text-generation','onnx-community/Qwen2.5-0.5B-Instruct',{dtype:'q4',device:'wasm'});status('Qwen AI ready',true);$('loadHint').textContent='Qwen2.5 0.5B Instruct loaded.';return generator}
+  catch(e){generator=null;status('Could not load AI');throw new Error('Could not load the text AI. Check your internet connection, then try Load AI again. Details: '+(e.message||e))}
+  finally{loadingText=false;$('loadBtn').textContent='Load AI'}
+}
+async function loadOCR(){
+  if(ocr)return ocr;
+  if(loadingOCR)throw new Error('Image reader is already loading. Please wait.');
+  loadingOCR=true;status('Loading image reader...');
+  try{ocr=await pipeline('image-to-text','Xenova/trocr-small-printed',{device:'wasm'});return ocr}
+  catch(e){ocr=null;throw new Error('Could not load the image text reader. Try a smaller, clearer image and check your internet connection. Details: '+(e.message||e))}
+  finally{loadingOCR=false}
+}
+async function readImage(){
+  if(!selectedURL)return '';
+  const reader=await loadOCR();
+  const result=await reader(selectedURL);
+  const text=Array.isArray(result)?result.map(x=>x.generated_text||'').join('\n'):(result.generated_text||'');
+  return text.trim();
+}
+async function send(){
+  const question=$('prompt').value.trim();
+  if(!question&&!selectedFile)return;
+  const imageURL=selectedURL;
+  addMessage('user',question||'Please read this image and help me with it.',imageURL);
+  $('prompt').value='';
+  const file=selectedFile;selectedFile=null;selectedURL=null;$('imageInput').value='';$('preview').classList.remove('show');
+  const answer=addMessage('assistant','One moment — getting things ready...');
+  setBusy(true);
+  try{
+    let imageText='';
+    if(file){
+      answer.textContent='Reading printed text in your image...';
+      // Recreate an object URL for the OCR step after clearing the attachment UI.
+      const tempURL=URL.createObjectURL(file);
+      try{const reader=await loadOCR();const result=await reader(tempURL);imageText=(Array.isArray(result)?result.map(x=>x.generated_text||'').join('\n'):(result.generated_text||'')).trim()}
+      finally{URL.revokeObjectURL(tempURL)}
+      if(!imageText)throw new Error('I could not read text in that image. Try a clearer, well-lit photo with the page filling the frame.');
+    }
+    const model=await loadTextModel();
+    const systemText=`You are ARM (Arab Robot Man), an excellent, friendly schoolwork tutor. Use careful reasoning and be accurate. Explain difficult ideas clearly at the learner's level. Help the learner understand rather than merely copy answers. Never invent facts. If uncertain or if the provided information is incomplete, say so. Keep answers focused and age-appropriate. Study mode: ${currentMode}`;
+    const userText=`${imageText?'Text extracted from the uploaded image (OCR may contain mistakes):\n'+imageText+'\n\n':''}${question||'Please explain the text in my uploaded image.'}`;
+    const promptText=`<|im_start|>system\n${systemText}<|im_end|>\n<|im_start|>user\n${userText}<|im_end|>\n<|im_start|>assistant\n`;
+    answer.textContent='Thinking...';
+    const result=await model(promptText,{max_new_tokens:320,temperature:0.55,do_sample:true,return_full_text:false});
+    let output=result?.[0]?.generated_text?.trim()||'I could not generate a response. Please try again.';
+    answer.textContent=(imageText?'I read this text from your image:\n“'+imageText+'”\n\n':'')+output;
+  }catch(e){answer.textContent='Sorry — '+(e.message||'Something went wrong.')+'\n\nIf this keeps happening, send me the exact error shown.'}
+  finally{setBusy(false);chat.scrollTop=chat.scrollHeight}
+}
+$('loadBtn').addEventListener('click',async()=>{try{await loadTextModel()}catch(e){status('Load failed');addMessage('assistant',e.message)}});
+$('sendBtn').addEventListener('click',send);
+$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+$('imageInput').addEventListener('change',e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  if(!file.type.startsWith('image/')){addMessage('assistant','Please choose an image file.');return}
+  if(file.size>8*1024*1024){addMessage('assistant','That image is over 8 MB. Please choose a smaller image.');e.target.value='';return}
+  if(selectedURL)URL.revokeObjectURL(selectedURL);
+  selectedFile=file;selectedURL=URL.createObjectURL(file);$('previewImg').src=selectedURL;$('fileName').textContent=file.name;$('preview').classList.add('show');
+});
+$('removeImage').addEventListener('click',()=>{if(selectedURL)URL.revokeObjectURL(selectedURL);selectedFile=null;selectedURL=null;$('imageInput').value='';$('preview').classList.remove('show')});
+document.querySelectorAll('.mode').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.mode').forEach(b=>b.classList.remove('active'));btn.classList.add('active');currentMode=btn.dataset.mode;$('prompt').placeholder=btn.textContent.trim()+' — ask ARM...';}));
+document.querySelectorAll('.chip').forEach(btn=>btn.addEventListener('click',()=>{$('prompt').value=btn.dataset.prompt;$('prompt').focus()}));
+</script>
+</body>
+</html>
